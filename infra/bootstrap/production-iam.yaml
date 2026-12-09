@@ -84,19 +84,26 @@ Resources:
           - Sid: RequestManagedCertificate
             Effect: Allow
             Resource: '*'
-            Action:
-              - acm:RequestCertificate
-              - acm:AddTagsToCertificate
+            # CloudFormation requests the certificate untagged, then tags it.
+            Action: acm:RequestCertificate
             Condition:
               ForAllValues:StringEquals:
                 acm:DomainNames:
                   - prod.chicagoartistguide.org
               StringEquals:
                 acm:ValidationMethod: DNS
+              'Null':
+                acm:DomainNames: 'false'
+          - Sid: TagNewCertificates
+            Effect: Allow
+            Resource: !Sub arn:${AWS::Partition}:acm:${WorkloadRegion}:${AWS::AccountId}:certificate/*
+            Action: acm:AddTagsToCertificate
+            Condition:
+              StringEquals:
                 aws:RequestTag/Environment: production
                 aws:RequestTag/DeploymentId: production
               'Null':
-                acm:DomainNames: 'false'
+                aws:ResourceTag/Environment: 'true'
           - Sid: ReadCertificates
             Effect: Allow
             Resource: !Sub arn:${AWS::Partition}:acm:${WorkloadRegion}:${AWS::AccountId}:certificate/*
