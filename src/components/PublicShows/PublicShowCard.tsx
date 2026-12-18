@@ -81,7 +81,11 @@ const PublicShowCard: React.FC<
     <ShowCard>
       <Row>
         <Col lg={4}>
-          <ShowImage src={show?.production_image_url} fluid />
+          {show?.production_image_url ? (
+            <ShowImage src={show.production_image_url} alt="" fluid />
+          ) : (
+            <ShowImagePlaceholder src="/images/cagLogo1.svg" alt="" fluid />
+          )}
         </Col>
         <RightCol lg={{ span: 7, offset: 1 }}>
           <div className="d-flex flex-column" style={{ height: '100%' }}>
@@ -136,6 +140,13 @@ const ShowImage = styled(Image)`
   height: 300px;
   object-fit: cover;
   border-radius: 8px;
+`;
+
+// Shows without an uploaded image get the CAG logo instead of an empty box.
+const ShowImagePlaceholder = styled(ShowImage)`
+  object-fit: contain;
+  padding: 80px;
+  background: ${colors.lightestGrey};
 `;
 
 const RightCol = styled(Col)`

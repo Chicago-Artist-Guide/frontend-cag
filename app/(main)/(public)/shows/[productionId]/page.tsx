@@ -79,11 +79,21 @@ const ProductionPage = async ({ params }: ProductionPageProps) => {
   const basicInfo = (
     <Row>
       <Col lg={4}>
-        <Image
-          className="mb-[15px] w-full rounded-lg"
-          fluid
-          src={production.production_image_url || ''}
-        />
+        {production.production_image_url ? (
+          <Image
+            alt=""
+            className="mb-[15px] w-full rounded-lg"
+            fluid
+            src={production.production_image_url}
+          />
+        ) : (
+          <Image
+            alt=""
+            className="mb-[15px] h-[300px] w-full rounded-lg bg-[#EFEFEF] object-contain p-20"
+            fluid
+            src="/images/cagLogo1.svg"
+          />
+        )}
         <div className="mb-5 font-montserrat text-base font-semibold text-mint">
           {production.status || 'Status Not Available'}
         </div>
