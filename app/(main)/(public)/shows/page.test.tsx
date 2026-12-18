@@ -105,4 +105,26 @@ describe('Shows App Router page', () => {
 
     await expect(renderPage()).resolves.toBeTruthy();
   });
+
+  it('shows the CAG logo instead of an empty box when a show has no image', async () => {
+    mockListActiveProductions.mockResolvedValueOnce([
+      { ...makeProduction(0), production_image_url: '' },
+      {
+        ...makeProduction(1),
+        production_image_url: 'https://example.com/a.jpg'
+      }
+    ] as Production[]);
+
+    const { container } = await renderPage();
+    const sources = [...container.querySelectorAll('img')].map((img) =>
+      img.getAttribute('src')
+    );
+    expect(sources).toEqual(
+      expect.arrayContaining([
+        '/images/cagLogo1.svg',
+        'https://example.com/a.jpg'
+      ])
+    );
+    expect(sources).not.toContain(null);
+  });
 });
