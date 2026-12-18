@@ -1,5 +1,13 @@
 # CAG pre-switch production: evening call, 19 October 2026
 
+> **Current state (2026-12-13): www is live on Next.js.** `www.chicagoartistguide.org` is a CNAME to the production ALB
+> (`cagpla-loadb-zdzwhqhzseud-1278217193.us-east-1.elb.amazonaws.com`), serving the www ACM certificate set as
+> `CERTIFICATE_ARN` on `production`/`production-plan` (`MANAGED_DNS=false` there; the two settings cannot be combined).
+> `staging.chicagoartistguide.org` is delegated to Route 53 and serves canary over managed HTTPS. `prod.` was never
+> delegated. Keep the ACM validation CNAME `_4ba5e3affde74be3152cfccbf681199d.www` in Squarespace: ACM renewal needs it.
+> Rollback: point the www CNAME back to `d3s4tjg5iy3sds.cloudfront.net` (Amplify), only while Amplify still runs.
+> Remaining: remove Amplify's www custom domain, then retire Amplify.
+
 Production is deployed and reachable before the public website switches. Public www still serves legacy Amplify; the existing apex redirect remains unchanged. AWS has created both managed child DNS zones. Trusted subdomain HTTPS awaits parent DNS delegation using the exact records below.
 
 Pre-switch production: http://CagPla-LoadB-zdZwHQHZSeUD-1278217193.us-east-1.elb.amazonaws.com/home
