@@ -136,20 +136,23 @@ const liveIam = () => {
         Version: '2012-10-17',
         Statement: [
           {
-            ...statement(
-              ['acm:RequestCertificate', 'acm:AddTagsToCertificate'],
-              '*'
-            ),
+            ...statement('acm:RequestCertificate', '*'),
             Condition: {
               'ForAllValues:StringEquals': {
                 'acm:DomainNames': ['staging.chicagoartistguide.org']
               },
+              StringEquals: { 'acm:ValidationMethod': 'DNS' },
+              Null: { 'acm:DomainNames': 'false' }
+            }
+          },
+          {
+            ...statement('acm:AddTagsToCertificate', certificateArn),
+            Condition: {
               StringEquals: {
-                'acm:ValidationMethod': 'DNS',
                 'aws:RequestTag/Environment': 'canary',
                 'aws:RequestTag/DeploymentId': 'canary'
               },
-              Null: { 'acm:DomainNames': 'false' }
+              Null: { 'aws:ResourceTag/Environment': 'true' }
             }
           },
           statement(

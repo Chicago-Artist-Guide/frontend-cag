@@ -30,19 +30,25 @@ Resources:
         Statement:
           - Effect: Allow
             Resource: '*'
-            Action:
-              - acm:RequestCertificate
-              - acm:AddTagsToCertificate
+            # CloudFormation requests the certificate untagged, then tags it.
+            Action: acm:RequestCertificate
             Condition:
               ForAllValues:StringEquals:
                 acm:DomainNames:
                   - staging.chicagoartistguide.org
               StringEquals:
                 acm:ValidationMethod: DNS
+              'Null':
+                acm:DomainNames: 'false'
+          - Effect: Allow
+            Resource: !Sub arn:${AWS::Partition}:acm:${WorkloadRegion}:${AWS::AccountId}:certificate/*
+            Action: acm:AddTagsToCertificate
+            Condition:
+              StringEquals:
                 aws:RequestTag/Environment: canary
                 aws:RequestTag/DeploymentId: canary
               'Null':
-                acm:DomainNames: 'false'
+                aws:ResourceTag/Environment: 'true'
           - Effect: Allow
             Resource: !Sub arn:${AWS::Partition}:acm:${WorkloadRegion}:${AWS::AccountId}:certificate/*
             Action:

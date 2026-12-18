@@ -1,5 +1,13 @@
 # Next.js production cutover
 
+> **Current state (2026-12-13): www is live on Next.js.** `www.chicagoartistguide.org` is a CNAME to the production ALB
+> (`cagpla-loadb-zdzwhqhzseud-1278217193.us-east-1.elb.amazonaws.com`), serving the www ACM certificate set as
+> `CERTIFICATE_ARN` on `production`/`production-plan` (`MANAGED_DNS=false` there; the two settings cannot be combined).
+> `staging.chicagoartistguide.org` is delegated to Route 53 and serves canary over managed HTTPS. `prod.` was never
+> delegated. Keep the ACM validation CNAME `_4ba5e3affde74be3152cfccbf681199d.www` in Squarespace: ACM renewal needs it.
+> Rollback: point the www CNAME back to `d3s4tjg5iy3sds.cloudfront.net` (Amplify), only while Amplify still runs.
+> Remaining: remove Amplify's www custom domain, then retire Amplify.
+
 The bootstrap upload and initial HTTP deployments are complete as of 2026-10-19;
 do not repeat the upload. See [current status and call punchlist](PRE_SWITCH_STATUS.md)
 for observed evidence and remaining activation steps. The numbered list records

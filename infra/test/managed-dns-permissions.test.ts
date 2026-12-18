@@ -55,12 +55,21 @@ describe('managed DNS and certificate authority', () => {
       );
       expect(request?.Condition).toEqual({
         'ForAllValues:StringEquals': { 'acm:DomainNames': [domain] },
+        StringEquals: { 'acm:ValidationMethod': 'DNS' },
+        Null: { 'acm:DomainNames': 'false' }
+      });
+      // A fresh untagged cert may only receive this stage's tags.
+      const tagNew = policy.find(
+        (statement) =>
+          [statement.Action].flat().includes('acm:AddTagsToCertificate') &&
+          statement.Condition?.Null
+      );
+      expect(tagNew?.Condition).toEqual({
         StringEquals: {
-          'acm:ValidationMethod': 'DNS',
           'aws:RequestTag/Environment': stage,
           'aws:RequestTag/DeploymentId': stage
         },
-        Null: { 'acm:DomainNames': 'false' }
+        Null: { 'aws:ResourceTag/Environment': 'true' }
       });
       const records = policy.filter((statement) =>
         [statement.Action].flat().includes('route53:ChangeResourceRecordSets')
@@ -107,7 +116,7 @@ describe('managed DNS and certificate authority', () => {
         const grant = policy.find(
           (statement) =>
             [statement.Action].flat().includes(action) &&
-            ![statement.Action].flat().includes('acm:RequestCertificate')
+            !statement.Condition?.Null
         );
         expect(grant?.Condition?.StringEquals).toEqual({
           'aws:ResourceTag/Environment': stage,
